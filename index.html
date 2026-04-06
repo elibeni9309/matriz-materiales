@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz de Selección de Materiales — Ingeniería Mecánica</title>
+<!--
+  ============================================================
+  MATRIZ DE SELECCIÓN DE MATERIALES
+  Herramienta Interactiva para Ingeniería Mecánica
+  
+  Autor: Actividad lúdica — Introducción a la Ingeniería
+  Versión: 1.0
+  Licencia: Uso educativo libre
+  
+  Sin dependencias externas. Un solo archivo HTML.
+  Compatible con GitHub Pages, Netlify, cualquier hosting estático.
+  ============================================================
+-->
+<style>
+/* ============================================================
+   VARIABLES GLOBALES DE DISEÑO
+   ============================================================ */
+:root {
+  /* Fondos */
+  --bg: #0b1120;
+  --bg-surface: #131b2e;
+  --bg-card: #1a2340;
+  --bg-card-hover: #1f2b4a;
+  --bg-input: #0f1729;
+
+  /* Categorías de materiales */
+  --cat-metal: #3b82f6;
+  --cat-metal-bg: rgba(59,130,246,0.12);
+  --cat-polymer: #10b981;
+  --cat-polymer-bg: rgba(16,185,129,0.12);
+  --cat-ceramic: #f59e0b;
+  --cat-ceramic-bg: rgba(245,158,11,0.12);
+  --cat-composite: #a855f7;
+  --cat-composite-bg: rgba(168,85,247,0.12);
+  --cat-everyday: #f97316;
+  --cat-everyday-bg: rgba(249,115,22,0.12);
+
+  /* Textos */
+  --text-1: #f1f5f9;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
+
+  /* Acentos */
+  --accent: #3b82f6;
+  --accent-glow: rgba(59,130,246,0.25);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  /* Bordes */
+  --border: #1e293b;
+  --border-hover: #334155;
+
+  /* Radios */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+}
+
+/* ============================================================
+   RESET Y BASE
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-1);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   LAYOUT PRINCIPAL
+   ============================================================ */
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* ============================================================
+   HEADER / HERO
+   ============================================================ */
+.header {
+  text-align: center;
+  padding: 40px 20px 32px;
+  position: relative;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 300px;
+  background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 14px;
+  background: var(--cat-metal-bg);
+  border: 1px solid rgba(59,130,246,0.3);
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.header h1 {
+  font-size: clamp(24px, 4.5vw, 42px);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header p {
+  font-size: 15px;
+  color: var(--text-2);
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+/* ============================================================
+   TABS DE NAVEGACIÓN
+   ============================================================ */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 4px;
+  margin: 24px auto;
+  max-width: 700px;
+  overflow-x: auto;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.tab:hover { color: var(--text-2); background: rgba(255,255,255,0.03); }
+
+.tab.active {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 2px 8px var(--accent-glow);
+}
+
+/* ============================================================
+   PANELES (SECCIONES)
+   ============================================================ */
+.panel { display: none; animation: fadeIn 0.3s ease; }
+.panel.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   SECCIÓN 1: SELECCIÓN DE MATERIALES (CARTAS)
+   ============================================================ */
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.section-desc {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 20px;
+}
+
+/* Filtros de categoría */
+.cat-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.cat-btn {
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.cat-btn:hover { border-color: var(--border-hover); }
+.cat-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+/* Contador de selección */
+.selection-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 16px;
+}
+
+.selection-count {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.selection-count strong { color: var(--accent); }
+
+.btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: #2563eb; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-secondary {
+  background: rgba(255,255,255,0.06);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--border-hover); color: var(--text-1); }
+
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+.btn-success:hover { background: #059669; }
+
+.btn-warning {
+  background: var(--warning);
+  color: #000;
+}
+.btn-warning:hover { background: #d97706; }
+
+/* Grid de cartas */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+/* Carta de material */
+.m-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.m-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.m-card[data-cat="metal"]::before { background: var(--cat-metal); }
+.m-card[data-cat="polymer"]::before { background: var(--cat-polymer); }
+.m-card[data-cat="ceramic"]::before { background: var(--cat-ceramic); }
+.m-card[data-cat="composite"]::before { background: var(--cat-composite); }
+.m-card[data-cat="everyday"]::before { background: var(--cat-everyday); }
+
+.m-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.m-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 4px 20px var(--accent-glow);
+}
+
+.m-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 10px; right: 12px;
+  width: 24px; height: 24px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.m-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.m-card-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.m-card[data-cat="metal"] .m-card-icon { background: var(--cat-metal-bg); }
+.m-card[data-cat="polymer"] .m-card-icon { background: var(--cat-polymer-bg); }
+.m-card[data-cat="ceramic"] .m-card-icon { background: var(--cat-ceramic-bg); }
+.m-card[data-cat="composite"] .m-card-icon { background: var(--cat-composite-bg); }
+.m-card[data-cat="everyday"] .m-card-icon { background: var(--cat-everyday-bg); }
+
+.m-card-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.m-card-cat {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 2px;
+}
+
+.m-card[data-cat="metal"] .m-card-cat { background: var(--cat-metal-bg); color: var(--cat-metal); }
+.m-card[data-cat="polymer"] .m-card-cat { background: var(--cat-polymer-bg); color: var(--cat-polymer); }
+.m-card[data-cat="ceramic"] .m-card-cat { background: var(--cat-ceramic-bg); color: var(--cat-ceramic); }
+.m-card[data-cat="composite"] .m-card-cat { background: var(--cat-composite-bg); color: var(--cat-composite); }
+.m-card[data-cat="everyday"] .m-card-cat { background: var(--cat-everyday-bg); color: var(--cat-everyday); }
+
+.m-card-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.m-stat {
+  padding: 6px 8px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+.m-stat-label {
+  font-size: 9px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.m-stat-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* Rating estrellas */
+.stars {
+  color: var(--warning);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   SECCIÓN 2: CRITERIOS Y PESOS
+   ============================================================ */
+.criteria-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.criterion-row {
+  display: grid;
+  grid-template-columns: 1fr auto 100px auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.criterion-info h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.criterion-info p {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.criterion-type {
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.criterion-type.max { background: rgba(16,185,129,0.15); color: var(--success); }
+.criterion-type.min { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+.weight-input {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.weight-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.remove-btn {
+  width: 32px; height: 32px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-3);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.remove-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+/* Barra de peso total */
+.weight-bar {
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 16px;
+}
+
+.weight-bar-track {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.weight-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s, background 0.3s;
+}
+
+.weight-bar-fill.ok { background: var(--success); }
+.weight-bar-fill.warn { background: var(--warning); }
+.weight-bar-fill.error { background: var(--danger); }
+
+.weight-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.weight-text strong { font-weight: 700; }
+
+/* Agregar criterio */
+.add-criterion {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 20px;
+}
+
+.add-criterion input, .add-criterion select {
+  padding: 8px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-1);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.add-criterion input:focus, .add-criterion select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.add-criterion select { cursor: pointer; }
+.add-criterion select option { background: var(--bg-surface); }
+
+/* ============================================================
+   SECCIÓN 3: MATRIZ Y RESULTADOS
+   ============================================================ */
+.matrix-container {
+  overflow-x: auto;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 600px;
+}
+
+.matrix-table thead th {
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-3);
+  position: sticky;
+  top: 0;
+}
+
+.matrix-table thead th:first-child {
+  text-align: left;
+  min-width: 140px;
+}
+
+.matrix-table tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-2);
+}
+
+.matrix-table tbody td:first-child {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.matrix-table tbody tr:last-child td { border-bottom: none; }
+.matrix-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+.score-cell {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.rank-1 { color: var(--success); }
+.rank-2 { color: var(--accent); }
+.rank-3 { color: var(--warning); }
+
+/* Podio de resultados */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.podium-card {
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.podium-card.first {
+  border-color: var(--success);
+  box-shadow: 0 0 24px rgba(16,185,129,0.15);
+}
+
+.podium-card.first::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--success), #34d399);
+}
+
+.podium-rank {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.podium-card.first .podium-rank { color: var(--success); }
+.podium-card.second .podium-rank { color: var(--accent); }
+.podium-card.third .podium-rank { color: var(--warning); }
+
+.podium-name {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.podium-score {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.podium-label {
+  font-size: 11px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Gráfico de barras */
+.chart-container {
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  margin-bottom: 24px;
+}
+
+.chart-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.chart-bar-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 60px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.chart-bar-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-bar-track {
+  height: 28px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.chart-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.6s ease;
+  min-width: 2px;
+}
+
+.chart-bar-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+/* ============================================================
+   SECCIÓN 4: MODO DOCENTE
+   ============================================================ */
+.case-study {
+  padding: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  margin-bottom: 20px;
+}
+
+.case-study h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.case-study p {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.case-study .case-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--cat-composite-bg);
+  color: var(--cat-composite);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+/* ============================================================
+   INSTRUCCIONES DE DEPLOY
+   ============================================================ */
+.deploy-section {
+  padding: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  margin-top: 40px;
+  margin-bottom: 40px;
+}
+
+.deploy-section h3 {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+.deploy-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.deploy-num {
+  width: 28px; height: 28px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.deploy-text h4 {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.deploy-text p {
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.6;
+}
+
+.deploy-text code {
+  padding: 2px 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--accent);
+  font-family: 'Courier New', monospace;
+}
+
+/* ============================================================
+   FORMULARIO LÍNEA
+   ============================================================ */
+.formula-box {
+  padding: 16px;
+  background: rgba(59,130,246,0.06);
+  border: 1px solid rgba(59,130,246,0.15);
+  border-radius: var(--r-md);
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.8;
+}
+
+.formula-box code {
+  font-family: 'Courier New', monospace;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .app { padding: 12px; }
+  .header { padding: 28px 12px 20px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .tab { font-size: 11px; padding: 8px 12px; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .criterion-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .chart-bar-row { grid-template-columns: 80px 1fr 50px; }
+  .chart-bar-label { font-size: 10px; }
+  .podium { grid-template-columns: 1fr; }
+  .selection-bar { flex-direction: column; gap: 8px; text-align: center; }
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ========== HEADER ========== -->
+  <div class="header">
+    <div class="badge">◆ Ingeniería Mecánica — Actividad Lúdica</div>
+    <h1>Matriz de Selección<br>de Materiales</h1>
+    <p>Selecciona materiales, define criterios con pesos y calcula automáticamente el material óptimo para tu prototipo usando el método de matriz ponderada.</p>
+  </div>
+
+  <!-- ========== TABS ========== -->
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel(0, this)">① Materiales</button>
+    <button class="tab" onclick="showPanel(1, this)">② Criterios</button>
+    <button class="tab" onclick="showPanel(2, this)">③ Resultados</button>
+    <button class="tab" onclick="showPanel(3, this)">🎓 Modo Docente</button>
+  </div>
+
+  <!-- ================================================================
+       PANEL 1: SELECCIÓN DE MATERIALES
+       ================================================================ -->
+  <div class="panel active" id="panel-0">
+    <h2 class="section-title">Selecciona los materiales candidatos</h2>
+    <p class="section-desc">Haz clic en las cartas para agregar o quitar materiales de tu matriz. Necesitas al menos 2.</p>
+
+    <div class="cat-filters" id="catFilters"></div>
+
+    <div class="selection-bar">
+      <span class="selection-count" id="selCount"><strong>0</strong> materiales seleccionados</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="selectAll()">Seleccionar todos</button>
+        <button class="btn btn-secondary" onclick="clearSelection()">Limpiar</button>
+        <button class="btn btn-primary" id="btnToCriteria" disabled onclick="showPanel(1)">Continuar →</button>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+  <!-- ================================================================
+       PANEL 2: CRITERIOS Y PESOS
+       ================================================================ -->
+  <div class="panel" id="panel-1">
+    <h2 class="section-title">Define criterios y asigna pesos</h2>
+    <p class="section-desc">Los pesos representan la importancia relativa de cada criterio. Deben sumar exactamente 1.00 (100%).</p>
+
+    <div class="formula-box">
+      <strong>Fórmula de cálculo:</strong><br>
+      <code>Score_i = Σ (w_j × V_norm_ij)</code><br><br>
+      Donde:<br>
+      • <code>w_j</code> = peso del criterio j (Σw = 1.00)<br>
+      • <code>V_norm_ij</code> = valor normalizado del material i en el criterio j<br>
+      • Maximizar: <code>V_norm = (V - V_min) / (V_max - V_min)</code><br>
+      • Minimizar: <code>V_norm = (V_max - V) / (V_max - V_min)</code><br>
+      • Si <code>V_max = V_min</code>, entonces <code>V_norm = 1</code> (todos iguales)
+    </div>
+
+    <!-- Criterios predefinidos -->
+    <div class="criteria-list" id="criteriaList"></div>
+
+    <!-- Barra de peso total -->
+    <div class="weight-bar">
+      <div class="weight-text">
+        <span>Suma de pesos:</span>
+        <strong id="weightSum">0.00</strong>
+      </div>
+      <div class="weight-bar-track">
+        <div class="weight-bar-fill" id="weightFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Agregar criterio personalizado -->
+    <div class="add-criterion">
+      <span style="font-size:13px; color:var(--text-3); font-weight:600;">+ Agregar criterio:</span>
+      <input type="text" id="newCritName" placeholder="Nombre del criterio" style="flex:1; min-width:140px;">
+      <select id="newCritType">
+        <option value="max">Maximizar ↑</option>
+        <option value="min">Minimizar ↓</option>
+      </select>
+      <input type="text" id="newCritProp" placeholder="Propiedad (ej: customProp)" style="min-width:120px;">
+      <button class="btn btn-secondary" onclick="addCustomCriterion()">Agregar</button>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="showPanel(0)">← Volver</button>
+      <button class="btn btn-primary" id="btnCalc" onclick="calculateAndShow()">Calcular Matriz →</button>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       PANEL 3: RESULTADOS
+       ================================================================ -->
+  <div class="panel" id="panel-2">
+    <h2 class="section-title">Resultados de la Evaluación</h2>
+    <p class="section-desc">Ranking de materiales según la ponderación de criterios definida.</p>
+
+    <!-- Podio -->
+    <div class="podium" id="podium"></div>
+
+    <!-- Gráfico de barras -->
+    <div class="chart-container">
+      <div class="chart-title">📊 Ranking Completo — Score Ponderado</div>
+      <div id="chartBars"></div>
+    </div>
+
+    <!-- Matriz completa -->
+    <h3 style="font-size:15px; margin-bottom:12px;">📋 Matriz de Decisión Detallada</h3>
+    <div class="matrix-container">
+      <table class="matrix-table" id="matrixTable"></table>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+      <button class="btn btn-secondary" onclick="showPanel(1)">← Editar Criterios</button>
+      <button class="btn btn-secondary" onclick="showPanel(0)">← Cambiar Materiales</button>
+      <button class="btn btn-primary" onclick="exportCSV()">📥 Exportar CSV</button>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       PANEL 4: MODO DOCENTE
+       ================================================================ -->
+  <div class="panel" id="panel-3">
+    <h2 class="section-title">🎓 Modo Docente — Casos Precargados</h2>
+    <p class="section-desc">Casos de estudio con materiales, criterios y pesos precargados para demostración en clase.</p>
+
+    <!-- Caso 1: Bastón Inteligente -->
+    <div class="case-study">
+      <div class="case-tag">Caso de Estudio #1</div>
+      <h3>🦯 Bastón Inteligente para Personas con Discapacidad Visual</h3>
+      <p>Prototipo de un bastón con sensores ultrasónicos para detectar obstáculos a nivel del torso y la cabeza. Debe ser ligero, resistente, económico y fácil de fabricar con herramientas accesibles en un taller universitario.</p>
+      <p><strong>Materiales candidatos:</strong> Aluminio, PVC, Madera, Nylon, Fibra de Vidrio, Acero</p>
+      <p><strong>Criterios precargados:</strong> Resistencia (0.25), Densidad↓ (0.25), Costo↓ (0.20), Fabricabilidad (0.15), Durabilidad (0.15)</p>
+      <button class="btn btn-warning" onclick="loadCase('baston')">⚡ Cargar caso Bastón Inteligente</button>
+    </div>
+
+    <!-- Caso 2: Soporte solar -->
+    <div class="case-study">
+      <div class="case-tag">Caso de Estudio #2</div>
+      <h3>☀️ Soporte para Panel Solar Portátil</h3>
+      <p>Estructura plegable y ligera para sostener un pequeño panel solar en exteriores. Debe resistir viento moderado, ser transportable y económico para producción en serie.</p>
+      <p><strong>Materiales candidatos:</strong> Aluminio, Acero, PVC, Fibra de Vidrio, MDF, Cartón</p>
+      <p><strong>Criterios precargados:</strong> Resistencia (0.30), Densidad↓ (0.30), Durabilidad (0.20), Costo↓ (0.10), Fabricabilidad (0.10)</p>
+      <button class="btn btn-warning" onclick="loadCase('solar')">⚡ Cargar caso Soporte Solar</button>
+    </div>
+
+    <!-- Caso 3: Carcasa dispositivo -->
+    <div class="case-study">
+      <div class="case-tag">Caso de Estudio #3</div>
+      <h3>📱 Carcasa para Dispositivo Electrónico</h3>
+      <p>Carcasa protectora para un circuito con Arduino y sensores. Debe aislar eléctricamente, ser ligera, fácil de fabricar y con buen acabado visual.</p>
+      <p><strong>Materiales candidatos:</strong> PVC, PLA, PET, Madera, Cartón, Acrílico (PMMA)</p>
+      <p><strong>Criterios precargados:</strong> Fabricabilidad (0.30), Costo↓ (0.25), Densidad↓ (0.20), Resistencia (0.15), Durabilidad (0.10)</p>
+      <button class="btn btn-warning" onclick="loadCase('carcasa')">⚡ Cargar caso Carcasa Electrónica</button>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       INSTRUCCIONES DE DEPLOY
+       ================================================================ -->
+  <div class="deploy-section">
+    <h3>🚀 Cómo publicar esta herramienta en línea</h3>
+
+    <div class="deploy-step">
+      <div class="deploy-num">1</div>
+      <div class="deploy-text">
+        <h4>Crear repositorio en GitHub</h4>
+        <p>Ve a <code>github.com</code> → Clic en <strong>"New repository"</strong> → Nombre: <code>matriz-materiales</code> → Público → Create.</p>
+      </div>
+    </div>
+
+    <div class="deploy-step">
+      <div class="deploy-num">2</div>
+      <div class="deploy-text">
+        <h4>Subir el archivo</h4>
+        <p>En tu repositorio, clic en <strong>"Add file" → "Upload files"</strong> → Arrastra este archivo <code>index.html</code> → Clic en <strong>"Commit changes"</strong>.</p>
+      </div>
+    </div>
+
+    <div class="deploy-step">
+      <div class="deploy-num">3</div>
+      <div class="deploy-text">
+        <h4>Activar GitHub Pages</h4>
+        <p>Ve a <strong>Settings → Pages</strong> → Source: <strong>"Deploy from a branch"</strong> → Branch: <code>main</code> / <code>/ (root)</code> → Save. Espera 1 min.</p>
+      </div>
+    </div>
+
+    <div class="deploy-step">
+      <div class="deploy-num">4</div>
+      <div class="deploy-text">
+        <h4>Obtener URL pública</h4>
+        <p>Tu URL será: <code>https://TU-USUARIO.github.io/matriz-materiales/</code>. Compártela con tus estudiantes.</p>
+      </div>
+    </div>
+
+    <div class="deploy-step">
+      <div class="deploy-num">5</div>
+      <div class="deploy-text">
+        <h4>Generar código QR</h4>
+        <p>Copia tu URL y pégala en <code>qr-code-generator.com</code> o <code>api.qrserver.com/v1/create-qr-code/?size=300x300&data=TU_URL</code>. Descarga el QR e imprímelo para tu clase.</p>
+      </div>
+    </div>
+
+    <div class="deploy-step">
+      <div class="deploy-num">6</div>
+      <div class="deploy-text">
+        <h4>Alternativa: Netlify</h4>
+        <p>Ve a <code>app.netlify.com/drop</code> → Arrastra la carpeta con <code>index.html</code> → Netlify generará una URL pública automáticamente en segundos.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT — LÓGICA COMPLETA
+     ================================================================ -->
+<script>
+/* ============================================================
+   BASE DE DATOS DE MATERIALES
+   Cada material tiene propiedades numéricas para cálculos
+   y propiedades descriptivas para visualización.
+   
+   Propiedades numéricas usadas en la matriz:
+   - resistance: Resistencia a tensión (MPa)
+   - density: Densidad (kg/m³)
+   - fabricability: Facilidad de fabricación (1-5)
+   - cost: Costo relativo (1=barato, 5=caro)
+   - durability: Durabilidad (1-5)
+   ============================================================ */
+const MATERIALS = [
+  {
+    id: "madera", name: "Madera (Pino/Balsa)", emoji: "🪵",
+    category: "everyday", catLabel: "Uso Cotidiano",
+    resistance: 40, density: 500, fabricability: 5, cost: 1, durability: 2,
+    desc: "Material natural compuesto de fibras de celulosa en matriz de lignina. Muy fácil de trabajar con herramientas manuales."
+  },
+  {
+    id: "pvc", name: "PVC", emoji: "🔌",
+    category: "polymer", catLabel: "Polímero",
+    resistance: 55, density: 1400, fabricability: 4, cost: 2, durability: 3,
+    desc: "Termoplástico versátil, disponible en tubos y láminas. Aislante eléctrico, resistente a químicos."
+  },
+  {
+    id: "aluminio", name: "Aluminio", emoji: "✨",
+    category: "metal", catLabel: "Metal",
+    resistance: 310, density: 2700, fabricability: 3, cost: 3, durability: 4,
+    desc: "Metal ligero con estructura FCC. Excelente relación resistencia/peso. Conductor eléctrico y térmico."
+  },
+  {
+    id: "carton", name: "Cartón Corrugado", emoji: "📦",
+    category: "everyday", catLabel: "Uso Cotidiano",
+    resistance: 3, density: 250, fabricability: 5, cost: 1, durability: 1,
+    desc: "Estructura tipo sándwich con capa ondulada. Muy ligero, económico y accesible en cualquier entorno."
+  },
+  {
+    id: "pla", name: "PLA (Impresión 3D)", emoji: "🖨️",
+    category: "polymer", catLabel: "Polímero",
+    resistance: 60, density: 1240, fabricability: 4, cost: 2, durability: 2,
+    desc: "Polímero biodegradable termoplástico usado en impresión 3D FDM. Fácil de imprimir, buen acabado superficial."
+  },
+  {
+    id: "pet", name: "PET (Tereftalato)", emoji: "🧴",
+    category: "polymer", catLabel: "Polímero",
+    resistance: 70, density: 1380, fabricability: 3, cost: 2, durability: 3,
+    desc: "Polímero semicristalino transparente. Se encuentra en botellas plásticas. Reciclable y resistente."
+  },
+  {
+    id: "nylon", name: "Nylon (Poliamida)", emoji: "🧵",
+    category: "polymer", catLabel: "Polímero",
+    resistance: 80, density: 1140, fabricability: 3, cost: 3, durability: 4,
+    desc: "Polímero con enlaces de hidrógeno entre cadenas. Excelente resistencia al desgaste y baja fricción."
+  },
+  {
+    id: "acero", name: "Acero al Carbono", emoji: "🔩",
+    category: "metal", catLabel: "Metal",
+    resistance: 400, density: 7870, fabricability: 2, cost: 2, durability: 5,
+    desc: "Aleación de hierro y carbono. El material estructural más usado en ingeniería. Alta resistencia y durabilidad."
+  },
+  {
+    id: "vidrio", name: "Vidrio", emoji: "🪟",
+    category: "ceramic", catLabel: "Cerámica",
+    resistance: 40, density: 2500, fabricability: 1, cost: 2, durability: 3,
+    desc: "Cerámica amorfa transparente. Muy duro pero frágil. Excelente aislante eléctrico."
+  },
+  {
+    id: "polietileno", name: "Polietileno (PE)", emoji: "🛍️",
+    category: "polymer", catLabel: "Polímero",
+    resistance: 30, density: 950, fabricability: 4, cost: 1, durability: 2,
+    desc: "Polímero de mayor producción mundial. Ligero, flexible, económico. Excelente aislante eléctrico."
+  },
+  {
+    id: "cobre", name: "Cobre", emoji: "🟠",
+    category: "metal", catLabel: "Metal",
+    resistance: 220, density: 8960, fabricability: 3, cost: 4, durability: 4,
+    desc: "Metal FCC con la mayor conductividad eléctrica entre metales comunes. Dúctil y maleable."
+  },
+  {
+    id: "fibravidrio", name: "Fibra de Vidrio (GFRP)", emoji: "🔀",
+    category: "composite", catLabel: "Compuesto",
+    resistance: 250, density: 1800, fabricability: 2, cost: 3, durability: 4,
+    desc: "Vidrio filamentoso en matriz polimérica. Resistente como metal, ligera como polímero."
+  },
+  // --- Materiales adicionales de uso cotidiano ---
+  {
+    id: "papel", name: "Papel / Cartulina", emoji: "📄",
+    category: "everyday", catLabel: "Uso Cotidiano",
+    resistance: 2, density: 750, fabricability: 5, cost: 1, durability: 1,
+    desc: "Fibras de celulosa prensadas. Accesible en cualquier entorno educativo. Ideal para maquetas rápidas."
+  },
+  {
+    id: "icopor", name: "Icopor / EPS", emoji: "☁️",
+    category: "everyday", catLabel: "Uso Cotidiano",
+    resistance: 0.3, density: 30, fabricability: 5, cost: 1, durability: 1,
+    desc: "Poliestireno expandido (98% aire). El más liviano del catálogo. Excelente aislante térmico."
+  },
+  {
+    id: "mdf", name: "MDF", emoji: "🗄️",
+    category: "composite", catLabel: "Compuesto",
+    resistance: 18, density: 750, fabricability: 4, cost: 1, durability: 2,
+    desc: "Fibras de madera prensadas con resina. Superficie lisa, fácil de cortar y pintar."
+  },
+  {
+    id: "silicona", name: "Silicona", emoji: "💧",
+    category: "everyday", catLabel: "Uso Cotidiano",
+    resistance: 8, density: 1150, fabricability: 4, cost: 2, durability: 3,
+    desc: "Elastómero de silicio-oxígeno. Flexible, impermeable, resiste -60°C a 230°C."
+  },
+  {
+    id: "ligas", name: "Bandas Elásticas", emoji: "⭕",
+    category: "everyday", catLabel: "Uso Cotidiano",
+    resistance: 20, density: 930, fabricability: 5, cost: 1, durability: 1,
+    desc: "Caucho vulcanizado. Almacenan energía potencial elástica (Us = ½kx²). Ideales para mecanismos."
+  },
+  {
+    id: "foil", name: "Papel Aluminio", emoji: "🌟",
+    category: "everyday", catLabel: "Uso Cotidiano",
+    resistance: 40, density: 2700, fabricability: 5, cost: 1, durability: 1,
+    desc: "Lámina delgada de aluminio. Conductor, reflectivo, moldeable con las manos."
+  },
+  {
+    id: "acrilico", name: "Acrílico (PMMA)", emoji: "🔍",
+    category: "polymer", catLabel: "Polímero",
+    resistance: 70, density: 1190, fabricability: 3, cost: 3, durability: 3,
+    desc: "Polímero amorfo transparente (92% transmisión de luz). Fácil de cortar con láser."
+  },
+  {
+    id: "cemento", name: "Cemento / Concreto", emoji: "🧱",
+    category: "ceramic", catLabel: "Cerámica",
+    resistance: 3, density: 2300, fabricability: 3, cost: 1, durability: 5,
+    desc: "Cerámica hidráulica. Excelente en compresión pero débil en tensión. Económico y durable."
+  }
+];
+
+/* ============================================================
+   CRITERIOS PREDEFINIDOS
+   type: "max" = mayor es mejor, "min" = menor es mejor
+   prop: propiedad del objeto material a evaluar
+   ============================================================ */
+let criteria = [
+  { id: "c1", name: "Resistencia (MPa)", prop: "resistance", type: "max", weight: 0.25 },
+  { id: "c2", name: "Densidad (kg/m³)", prop: "density", type: "min", weight: 0.20 },
+  { id: "c3", name: "Facilidad de fabricación", prop: "fabricability", type: "max", weight: 0.20 },
+  { id: "c4", name: "Costo", prop: "cost", type: "min", weight: 0.20 },
+  { id: "c5", name: "Durabilidad", prop: "durability", type: "max", weight: 0.15 }
+];
+
+let criterionCounter = 6; // Para IDs de criterios personalizados
+
+/* Estado de la aplicación */
+let selectedMaterials = new Set();
+
+/* ============================================================
+   NAVEGACIÓN POR TABS
+   ============================================================ */
+function showPanel(index, tabEl) {
+  // Ocultar todos los paneles
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  
+  // Mostrar panel seleccionado
+  document.getElementById('panel-' + index).classList.add('active');
+  
+  // Activar tab
+  if (tabEl) {
+    tabEl.classList.add('active');
+  } else {
+    document.querySelectorAll('.tab')[index].classList.add('active');
+  }
+
+  // Si vamos a criterios, renderizar
+  if (index === 1) renderCriteria();
+}
+
+/* ============================================================
+   PANEL 1: RENDERIZADO DE CARTAS DE MATERIALES
+   ============================================================ */
+function renderCards(filter) {
+  const grid = document.getElementById('cardsGrid');
+  let mats = filter ? MATERIALS.filter(m => m.category === filter) : MATERIALS;
+
+  grid.innerHTML = mats.map(m => {
+    const sel = selectedMaterials.has(m.id) ? 'selected' : '';
+    return `
+    <div class="m-card ${sel}" data-cat="${m.category}" onclick="toggleMaterial('${m.id}')">
+      <div class="m-card-top">
+        <div class="m-card-icon">${m.emoji}</div>
+        <div>
+          <div class="m-card-name">${m.name}</div>
+          <span class="m-card-cat">${m.catLabel}</span>
+        </div>
+      </div>
+      <p style="font-size:11px; color:var(--text-3); margin-bottom:10px; line-height:1.5;">${m.desc}</p>
+      <div class="m-card-stats">
+        <div class="m-stat">
+          <div class="m-stat-label">Resistencia</div>
+          <div class="m-stat-val">${m.resistance} MPa</div>
+        </div>
+        <div class="m-stat">
+          <div class="m-stat-label">Densidad</div>
+          <div class="m-stat-val">${m.density} kg/m³</div>
+        </div>
+        <div class="m-stat">
+          <div class="m-stat-label">Fabricabilidad</div>
+          <div class="m-stat-val"><span class="stars">${'★'.repeat(m.fabricability)}${'☆'.repeat(5-m.fabricability)}</span></div>
+        </div>
+        <div class="m-stat">
+          <div class="m-stat-label">Costo</div>
+          <div class="m-stat-val"><span class="stars">${'★'.repeat(m.cost)}${'☆'.repeat(5-m.cost)}</span></div>
+        </div>
+        <div class="m-stat" style="grid-column: span 2;">
+          <div class="m-stat-label">Durabilidad</div>
+          <div class="m-stat-val"><span class="stars">${'★'.repeat(m.durability)}${'☆'.repeat(5-m.durability)}</span></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleMaterial(id) {
+  if (selectedMaterials.has(id)) {
+    selectedMaterials.delete(id);
+  } else {
+    selectedMaterials.add(id);
+  }
+  updateSelectionUI();
+  renderCards(currentFilter);
+}
+
+function selectAll() {
+  MATERIALS.forEach(m => selectedMaterials.add(m.id));
+  updateSelectionUI();
+  renderCards(currentFilter);
+}
+
+function clearSelection() {
+  selectedMaterials.clear();
+  updateSelectionUI();
+  renderCards(currentFilter);
+}
+
+function updateSelectionUI() {
+  const n = selectedMaterials.size;
+  document.getElementById('selCount').innerHTML = `<strong>${n}</strong> material${n!==1?'es':''} seleccionado${n!==1?'s':''}`;
+  document.getElementById('btnToCriteria').disabled = n < 2;
+}
+
+/* Filtros de categoría */
+let currentFilter = null;
+
+function renderCatFilters() {
+  const cats = [
+    { key: null, label: "Todos", color: "" },
+    { key: "metal", label: "🔩 Metales", color: "" },
+    { key: "polymer", label: "🧬 Polímeros", color: "" },
+    { key: "ceramic", label: "🧱 Cerámicas", color: "" },
+    { key: "composite", label: "🔀 Compuestos", color: "" },
+    { key: "everyday", label: "🏠 Uso Cotidiano", color: "" }
+  ];
+
+  document.getElementById('catFilters').innerHTML = cats.map(c => {
+    const active = currentFilter === c.key ? 'active' : '';
+    return `<button class="cat-btn ${active}" onclick="filterCat(${c.key ? `'${c.key}'` : 'null'})">${c.label}</button>`;
+  }).join('');
+}
+
+function filterCat(cat) {
+  currentFilter = cat;
+  renderCatFilters();
+  renderCards(cat);
+}
+
+/* ============================================================
+   PANEL 2: RENDERIZADO DE CRITERIOS
+   ============================================================ */
+function renderCriteria() {
+  const list = document.getElementById('criteriaList');
+  list.innerHTML = criteria.map((c, i) => `
+    <div class="criterion-row">
+      <div class="criterion-info">
+        <h4>${c.name}</h4>
+        <p>Propiedad: ${c.prop} | ID: ${c.id}</p>
+      </div>
+      <span class="criterion-type ${c.type}">${c.type === 'max' ? '↑ Maximizar' : '↓ Minimizar'}</span>
+      <input type="number" class="weight-input" value="${c.weight}" min="0" max="1" step="0.01" 
+             onchange="updateWeight(${i}, this.value)" onfocus="this.select()">
+      <button class="remove-btn" onclick="removeCriterion(${i})" title="Eliminar criterio">×</button>
+    </div>
+  `).join('');
+
+  updateWeightBar();
+}
+
+function updateWeight(index, val) {
+  criteria[index].weight = parseFloat(val) || 0;
+  updateWeightBar();
+}
+
+function updateWeightBar() {
+  const sum = criteria.reduce((s, c) => s + c.weight, 0);
+  const pct = Math.min(sum * 100, 100);
+  const sumEl = document.getElementById('weightSum');
+  const fillEl = document.getElementById('weightFill');
+
+  sumEl.textContent = sum.toFixed(2);
+  fillEl.style.width = pct + '%';
+
+  // Color según estado
+  fillEl.className = 'weight-bar-fill';
+  if (Math.abs(sum - 1.0) < 0.005) {
+    fillEl.classList.add('ok');
+  } else if (sum > 1.0) {
+    fillEl.classList.add('error');
+  } else {
+    fillEl.classList.add('warn');
+  }
+}
+
+function removeCriterion(index) {
+  criteria.splice(index, 1);
+  renderCriteria();
+}
+
+function addCustomCriterion() {
+  const name = document.getElementById('newCritName').value.trim();
+  const type = document.getElementById('newCritType').value;
+  const prop = document.getElementById('newCritProp').value.trim() || 'customProp' + criterionCounter;
+
+  if (!name) { alert('Escribe un nombre para el criterio.'); return; }
+
+  // Si la propiedad no existe en los materiales, pedirle valores
+  const hasData = MATERIALS.every(m => m[prop] !== undefined);
+
+  if (!hasData) {
+    // Pedir al usuario un valor para cada material seleccionado
+    const selMats = MATERIALS.filter(m => selectedMaterials.has(m.id));
+    for (const mat of selMats) {
+      const val = prompt(`Valor de "${name}" para ${mat.name} (número):`, "3");
+      if (val === null) return; // Canceló
+      mat[prop] = parseFloat(val) || 0;
+    }
+    // Para los no seleccionados, asignar 0
+    MATERIALS.forEach(m => { if (m[prop] === undefined) m[prop] = 0; });
+  }
+
+  criteria.push({
+    id: 'c' + criterionCounter++,
+    name: name,
+    prop: prop,
+    type: type,
+    weight: 0
+  });
+
+  document.getElementById('newCritName').value = '';
+  document.getElementById('newCritProp').value = '';
+  renderCriteria();
+}
+
+/* ============================================================
+   CÁLCULO DE LA MATRIZ PONDERADA
+   
+   Método: Suma ponderada con normalización lineal
+   
+   Para cada criterio j:
+   1. Obtener V_max y V_min entre los materiales seleccionados
+   2. Normalizar:
+      - Si maximizar: V_norm = (V - V_min) / (V_max - V_min)
+      - Si minimizar: V_norm = (V_max - V) / (V_max - V_min)
+      - Si V_max == V_min: V_norm = 1 (todos iguales)
+   3. Score_i = Σ (w_j × V_norm_ij)
+   ============================================================ */
+function calculateMatrix() {
+  const selMats = MATERIALS.filter(m => selectedMaterials.has(m.id));
+  
+  if (selMats.length < 2) {
+    alert('Selecciona al menos 2 materiales.');
+    return null;
+  }
+
+  const wSum = criteria.reduce((s, c) => s + c.weight, 0);
+  if (Math.abs(wSum - 1.0) > 0.02) {
+    alert(`La suma de pesos es ${wSum.toFixed(2)}. Debe ser 1.00 (±0.02). Ajusta los pesos.`);
+    return null;
+  }
+
+  // Paso 1: Para cada criterio, obtener min y max
+  const ranges = {};
+  criteria.forEach(c => {
+    const values = selMats.map(m => m[c.prop] || 0);
+    ranges[c.id] = {
+      min: Math.min(...values),
+      max: Math.max(...values)
+    };
+  });
+
+  // Paso 2: Calcular valores normalizados y scores
+  const results = selMats.map(mat => {
+    const normalized = {};
+    let score = 0;
+
+    criteria.forEach(c => {
+      const raw = mat[c.prop] || 0;
+      const { min, max } = ranges[c.id];
+      let norm;
+
+      if (max === min) {
+        // Todos los materiales tienen el mismo valor → todos obtienen 1
+        norm = 1;
+      } else if (c.type === 'max') {
+        // Maximizar: mayor valor → mejor → norm más alto
+        norm = (raw - min) / (max - min);
+      } else {
+        // Minimizar: menor valor → mejor → norm más alto
+        norm = (max - raw) / (max - min);
+      }
+
+      normalized[c.id] = { raw, norm };
+      score += c.weight * norm;
+    });
+
+    return {
+      material: mat,
+      normalized,
+      score: Math.round(score * 10000) / 10000 // 4 decimales
+    };
+  });
+
+  // Paso 3: Ordenar por score descendente
+  results.sort((a, b) => b.score - a.score);
+
+  return { results, ranges };
+}
+
+/* ============================================================
+   RENDERIZADO DE RESULTADOS
+   ============================================================ */
+function calculateAndShow() {
+  const data = calculateMatrix();
+  if (!data) return;
+
+  renderPodium(data.results);
+  renderChart(data.results);
+  renderMatrix(data.results);
+  showPanel(2);
+}
+
+function renderPodium(results) {
+  const podium = document.getElementById('podium');
+  const top3 = results.slice(0, 3);
+  const ranks = ['first', 'second', 'third'];
+  const medals = ['🥇', '🥈', '🥉'];
+
+  podium.innerHTML = top3.map((r, i) => `
+    <div class="podium-card ${ranks[i]}">
+      <div class="podium-rank">${medals[i]}</div>
+      <div class="podium-name">${r.material.emoji} ${r.material.name}</div>
+      <div class="podium-score">${(r.score * 100).toFixed(1)}%</div>
+      <div class="podium-label">Score ponderado</div>
+    </div>
+  `).join('');
+}
+
+function renderChart(results) {
+  const container = document.getElementById('chartBars');
+  const maxScore = results[0].score;
+  const colors = {
+    metal: 'var(--cat-metal)',
+    polymer: 'var(--cat-polymer)',
+    ceramic: 'var(--cat-ceramic)',
+    composite: 'var(--cat-composite)',
+    everyday: 'var(--cat-everyday)'
+  };
+
+  container.innerHTML = results.map((r, i) => {
+    const pct = maxScore > 0 ? (r.score / maxScore * 100) : 0;
+    const color = colors[r.material.category] || 'var(--accent)';
+    return `
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${r.material.emoji} ${r.material.name}</div>
+      <div class="chart-bar-track">
+        <div class="chart-bar-fill" style="width:${pct}%; background:${color};"></div>
+      </div>
+      <div class="chart-bar-value">${(r.score * 100).toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+}
+
+function renderMatrix(results) {
+  const table = document.getElementById('matrixTable');
+  
+  // Header
+  let html = '<thead><tr><th>Material</th>';
+  criteria.forEach(c => {
+    html += `<th>${c.name}<br><small style="font-weight:400; opacity:0.6;">(w=${c.weight})</small></th>`;
+  });
+  html += '<th>SCORE</th><th>#</th></tr></thead>';
+
+  // Body
+  html += '<tbody>';
+  results.forEach((r, i) => {
+    html += `<tr><td>${r.material.emoji} ${r.material.name}</td>`;
+    criteria.forEach(c => {
+      const n = r.normalized[c.id];
+      html += `<td>
+        <div style="font-size:12px; color:var(--text-3);">${n.raw}</div>
+        <div style="font-size:11px; font-weight:600; color:var(--text-1);">${n.norm.toFixed(3)}</div>
+      </td>`;
+    });
+    const rankClass = i < 3 ? `rank-${i+1}` : '';
+    html += `<td class="score-cell ${rankClass}">${(r.score * 100).toFixed(1)}%</td>`;
+    html += `<td style="font-weight:700; color:var(--text-3);">${i + 1}</td>`;
+    html += '</tr>';
+  });
+  html += '</tbody>';
+
+  table.innerHTML = html;
+}
+
+/* ============================================================
+   EXPORTAR RESULTADOS A CSV
+   ============================================================ */
+function exportCSV() {
+  const data = calculateMatrix();
+  if (!data) return;
+
+  let csv = 'Material,Categoría';
+  criteria.forEach(c => csv += `,${c.name} (raw),${c.name} (norm)`);
+  csv += ',Score,Ranking\n';
+
+  data.results.forEach((r, i) => {
+    csv += `"${r.material.name}","${r.material.catLabel}"`;
+    criteria.forEach(c => {
+      const n = r.normalized[c.id];
+      csv += `,${n.raw},${n.norm.toFixed(4)}`;
+    });
+    csv += `,${r.score.toFixed(4)},${i + 1}\n`;
+  });
+
+  // Descargar archivo
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'matriz_materiales.csv';
+  link.click();
+}
+
+/* ============================================================
+   MODO DOCENTE: CARGAR CASOS PRECARGADOS
+   ============================================================ */
+function loadCase(caseId) {
+  // Limpiar selección actual
+  selectedMaterials.clear();
+
+  if (caseId === 'baston') {
+    // Caso: Bastón inteligente
+    ['aluminio', 'pvc', 'madera', 'nylon', 'fibravidrio', 'acero'].forEach(id => selectedMaterials.add(id));
+    criteria = [
+      { id: 'c1', name: 'Resistencia (MPa)', prop: 'resistance', type: 'max', weight: 0.25 },
+      { id: 'c2', name: 'Densidad (kg/m³)', prop: 'density', type: 'min', weight: 0.25 },
+      { id: 'c4', name: 'Costo', prop: 'cost', type: 'min', weight: 0.20 },
+      { id: 'c3', name: 'Facilidad de fabricación', prop: 'fabricability', type: 'max', weight: 0.15 },
+      { id: 'c5', name: 'Durabilidad', prop: 'durability', type: 'max', weight: 0.15 }
+    ];
+  } else if (caseId === 'solar') {
+    // Caso: Soporte solar
+    ['aluminio', 'acero', 'pvc', 'fibravidrio', 'mdf', 'carton'].forEach(id => selectedMaterials.add(id));
+    criteria = [
+      { id: 'c1', name: 'Resistencia (MPa)', prop: 'resistance', type: 'max', weight: 0.30 },
+      { id: 'c2', name: 'Densidad (kg/m³)', prop: 'density', type: 'min', weight: 0.30 },
+      { id: 'c5', name: 'Durabilidad', prop: 'durability', type: 'max', weight: 0.20 },
+      { id: 'c4', name: 'Costo', prop: 'cost', type: 'min', weight: 0.10 },
+      { id: 'c3', name: 'Facilidad de fabricación', prop: 'fabricability', type: 'max', weight: 0.10 }
+    ];
+  } else if (caseId === 'carcasa') {
+    // Caso: Carcasa electrónica
+    ['pvc', 'pla', 'pet', 'madera', 'carton', 'acrilico'].forEach(id => selectedMaterials.add(id));
+    criteria = [
+      { id: 'c3', name: 'Facilidad de fabricación', prop: 'fabricability', type: 'max', weight: 0.30 },
+      { id: 'c4', name: 'Costo', prop: 'cost', type: 'min', weight: 0.25 },
+      { id: 'c2', name: 'Densidad (kg/m³)', prop: 'density', type: 'min', weight: 0.20 },
+      { id: 'c1', name: 'Resistencia (MPa)', prop: 'resistance', type: 'max', weight: 0.15 },
+      { id: 'c5', name: 'Durabilidad', prop: 'durability', type: 'max', weight: 0.10 }
+    ];
+  }
+
+  // Actualizar UI y calcular
+  updateSelectionUI();
+  renderCards(currentFilter);
+  renderCriteria();
+  calculateAndShow();
+}
+
+/* ============================================================
+   INICIALIZACIÓN
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderCatFilters();
+  renderCards(null);
+  updateSelectionUI();
+});
+</script>
+</body>
+</html>
